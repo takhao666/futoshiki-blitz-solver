@@ -78,11 +78,13 @@ def solve_one(n, grid, cons):
                         queue.append(a)
         return True
 
+    cell_range = range(cells)
+
     def search(dom):
         # pick unfilled cell with fewest candidates (MRV)
         best = -1
         best_cnt = n + 1
-        for i in range(cells):
+        for i in cell_range:
             d = dom[i]
             if d & (d - 1):
                 cnt = d.bit_count()
