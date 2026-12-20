@@ -26,6 +26,7 @@ def solve_one(n, grid, cons):
             dom[i] = 1 << v
 
     def propagate(dom, queue):
+        peers_l, less_l, greater_l, full_l = peers, less, greater, full
         inq = bytearray(cells)
         for i in queue:
             inq[i] = 1
@@ -39,7 +40,7 @@ def solve_one(n, grid, cons):
                 return False
             if d & (d - 1) == 0:  # singleton: remove from peers
                 nd = ~d
-                for p in peers[i]:
+                for p in peers_l[i]:
                     pd = dom[p]
                     if pd & d:
                         pd &= nd
@@ -51,8 +52,8 @@ def solve_one(n, grid, cons):
                             queue.append(p)
             # i < b  =>  b > min(i), and i < max(b) handled from b's side
             lo = (d & -d).bit_length() - 1  # smallest value in d
-            keep_above = full ^ ((1 << (lo + 1)) - 1)  # values > lo
-            for b in less[i]:
+            keep_above = full_l ^ ((1 << (lo + 1)) - 1)  # values > lo
+            for b in less_l[i]:
                 bd = dom[b]
                 nb = bd & keep_above
                 if nb != bd:
@@ -65,7 +66,7 @@ def solve_one(n, grid, cons):
             # a < i  =>  a < max(i)
             hi = d.bit_length() - 1  # largest value in d
             keep_below = (1 << hi) - 2  # values 1..hi-1
-            for a in greater[i]:
+            for a in greater_l[i]:
                 ad = dom[a]
                 na = ad & keep_below
                 if na != ad:
